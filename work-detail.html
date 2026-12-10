@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作品详情 - 李慕白 作品集</title>
+<style>
+  :root{
+    --ink1:#0f172a; --ink2:#334155; --muted:#64748b;
+    --purple:#7c3aed; --blue:#3b82f6; --cyan:#14b8a6;
+    --orange:#f97316; --rose:#f43f5e; --yellow:#eab308; --green:#22c55e;
+    --g1:linear-gradient(135deg,#7c3aed,#3b82f6);
+    --g2:linear-gradient(135deg,#14b8a6,#22d3ee);
+    --g3:linear-gradient(135deg,#f97316,#f43f5e);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+    color:var(--ink1); background:#f8fafc; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    position:relative; overflow-x:hidden;
+  }
+  /* 背景氛围 */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-2;
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(124,58,237,.10), transparent 45%),
+      radial-gradient(ellipse at 85% 20%, rgba(20,184,166,.10), transparent 45%),
+      radial-gradient(ellipse at 70% 90%, rgba(244,63,94,.08), transparent 50%),
+      #fafbff;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-image:radial-gradient(rgba(15,23,42,.045) 1px, transparent 1px);
+    background-size:24px 24px;
+    mask-image:radial-gradient(ellipse at center, #000 40%, transparent 80%);
+    -webkit-mask-image:radial-gradient(ellipse at center, #000 40%, transparent 80%);
+  }
+  @keyframes hueShift{ 0%,100%{filter:hue-rotate(0deg);} 50%{filter:hue-rotate(18deg);} }
+  body{ animation:hueShift 18s ease-in-out infinite; }
+
+  /* 顶部导航条 */
+  .topbar{
+    position:sticky; top:0; z-index:100;
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    background:rgba(255,255,255,.72);
+    border-bottom:1px solid rgba(255,255,255,.8);
+  }
+  .topbar-inner{
+    max-width:1280px; margin:0 auto;
+    padding:14px 28px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .back-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:9px 18px 9px 14px; border-radius:999px;
+    background:rgba(255,255,255,.8); border:1px solid rgba(15,23,42,.08);
+    color:var(--ink2); font-size:13px; font-weight:700;
+    cursor:pointer; text-decoration:none;
+    transition:all .25s ease;
+    box-shadow:0 4px 12px -4px rgba(15,23,42,.08);
+  }
+  .back-btn:hover{
+    background:var(--g1); color:#fff; border-color:transparent;
+    transform:translateX(-2px);
+    box-shadow:0 6px 20px -6px rgba(124,58,237,.45);
+  }
+  .back-arr{ font-size:18px; line-height:1; }
+  .topbar-title{
+    display:flex; align-items:center; gap:12px;
+    font-size:14px; font-weight:700; color:var(--ink2);
+  }
+  .topbar-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--g1); box-shadow:0 0 0 4px rgba(124,58,237,.15);
+  }
+  .topbar-actions{ display:flex; gap:10px; }
+  .icon-btn{
+    width:40px; height:40px; border-radius:12px;
+    background:rgba(15,23,42,.04); border:1px solid rgba(15,23,42,.06);
+    color:var(--ink2); font-size:18px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:all .25s ease;
+  }
+  .icon-btn:hover{
+    background:var(--g1); color:#fff; border-color:transparent;
+    box-shadow:0 6px 16px -4px rgba(124,58,237,.4);
+    transform:translateY(-2px);
+  }
+  .icon-btn.next:hover{ background:var(--g2); box-shadow:0 6px 16px -4px rgba(20,184,166,.4); }
+
+  /* 主容器 */
+  .wrap{
+    max-width:1280px; margin:0 auto;
+    padding:32px 28px 80px;
+  }
+  /* 面包屑 */
+  .crumb{
+    display:flex; align-items:center; gap:8px;
+    font-size:12px; color:var(--muted); font-weight:600;
+    margin-bottom:20px;
+  }
+  .crumb a{ color:var(--muted); text-decoration:none; transition:color .2s; }
+  .crumb a:hover{ color:var(--purple); }
+  .crumb-sep{ opacity:.5; }
+  .crumb .now{ color:var(--ink2); }
+
+  /* 作品头部信息 */
+  .work-head{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:24px;
+    margin-bottom:28px;
+    padding:28px 32px;
+    background:rgba(255,255,255,.8); border:1px solid rgba(255,255,255,.9);
+    border-radius:24px; backdrop-filter:blur(16px);
+    box-shadow:0 4px 16px -8px rgba(15,23,42,.08), 0 20px 50px -30px rgba(124,58,237,.2);
+    position:relative; overflow:hidden;
+  }
+  .work-head::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:4px;
+    background:linear-gradient(90deg,var(--purple),var(--blue),var(--cyan),var(--orange),var(--rose));
+  }
+  .wh-left{ flex:1; min-width:0; }
+  .wh-meta{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .wh-num{
+    width:44px; height:44px; border-radius:14px; flex-shrink:0;
+    background:var(--g1); color:#fff; font-weight:800; font-size:15px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 20px -6px rgba(124,58,237,.45);
+  }
+  .wh-title{
+    font-size:26px; font-weight:800; line-height:1.3; letter-spacing:-.01em;
+    background:linear-gradient(135deg,var(--ink1),var(--purple));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .wh-sub{
+    margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+  }
+  .wh-pill{
+    padding:5px 14px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .pill-ui{ color:#6d28d9; background:rgba(237,233,254,.95); }
+  .pill-brand{ color:#c2410c; background:rgba(255,237,213,.95); }
+  .pill-motion{ color:#0f766e; background:rgba(204,251,241,.95); }
+  .wh-sub .mini{ font-size:12px; color:var(--muted); font-weight:600; }
+  .wh-desc{
+    margin-top:16px; font-size:14px; line-height:1.8; color:var(--ink2);
+  }
+  .wh-tags{ margin-top:14px; display:flex; gap:6px; flex-wrap:wrap; }
+  .wh-tag{
+    padding:4px 11px; border-radius:8px; font-size:11px; font-weight:700;
+    background:rgba(15,23,42,.05); color:var(--ink2); letter-spacing:.02em;
+  }
+  .wh-right{
+    flex-shrink:0; width:180px;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+  }
+  .page-num{
+    font-size:40px; font-weight:900; line-height:1;
+    background:var(--g1); -webkit-background-clip:text; background-clip:text; color:transparent;
+    letter-spacing:-.02em;
+  }
+  .page-num small{ font-size:18px; color:var(--muted); font-weight:700; background:none; -webkit-text-fill-color:var(--muted); }
+  .page-bar{
+    width:100%; height:4px; border-radius:2px; background:rgba(15,23,42,.08); overflow:hidden; position:relative;
+  }
+  .page-bar-fill{
+    position:absolute; left:0; top:0; bottom:0;
+    background:linear-gradient(90deg,var(--purple),var(--cyan));
+    border-radius:2px; transition:width .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .nav-mini{ display:flex; gap:8px; margin-top:4px; }
+  .nav-mini button{
+    flex:1; padding:8px 0; border-radius:10px;
+    background:rgba(15,23,42,.04); border:1px solid rgba(15,23,42,.06);
+    color:var(--ink2); font-size:13px; font-weight:700; cursor:pointer;
+    transition:all .2s ease;
+  }
+  .nav-mini button:hover:not(:disabled){
+    background:var(--g1); color:#fff; border-color:transparent;
+  }
+  .nav-mini button.next-b:hover:not(:disabled){ background:var(--g2); }
+  .nav-mini button:disabled{ opacity:.4; cursor:not-allowed; }
+
+  /* 图片展示主区域 */
+  .img-stage{
+    position:relative;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(124,58,237,.06), transparent 55%),
+      radial-gradient(ellipse at 80% 80%, rgba(20,184,166,.06), transparent 55%),
+      linear-gradient(160deg,#fafbff,#f0f4ff);
+    border-radius:24px; padding:32px;
+    display:flex; align-items:center; justify-content:center;
+    min-height:520px;
+    border:1px solid rgba(255,255,255,.9);
+    box-shadow:0 8px 28px -10px rgba(15,23,42,.12), 0 30px 60px -30px rgba(124,58,237,.25);
+    overflow:hidden;
+    animation:stage .6s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes stage{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
+  .img-stage::before{
+    content:""; position:absolute; top:-2px; left:-2px; right:-2px; height:4px;
+    background:linear-gradient(90deg,var(--purple),var(--blue),var(--cyan),var(--orange),var(--rose));
+    border-radius:24px 24px 0 0;
+  }
+  .img-frame{
+    position:relative;
+    border-radius:18px; overflow:hidden;
+    box-shadow:0 20px 60px -10px rgba(15,23,42,.25), 0 0 0 1px rgba(15,23,42,.06);
+    background:#fff;
+    max-width:100%;
+    animation:imgIn .7s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes imgIn{
+    from{opacity:0; transform:scale(.96);} to{opacity:1; transform:scale(1);}
+  }
+  .img-frame img{
+    display:block; max-width:100%; max-height:70vh;
+    width:auto; height:auto; object-fit:contain; background:#fff;
+  }
+  .img-frame video{
+    display:block; max-width:100%; max-height:70vh;
+    width:auto; height:auto; object-fit:contain; background:#000;
+    border-radius:12px; outline:none;
+  }
+  /* 媒体类型大徽标（详情页舞台左上角） */
+  .stage-type{
+    position:absolute; top:20px; left:20px; z-index:6;
+    font-size:12px; font-weight:800; padding:7px 14px; border-radius:999px;
+    backdrop-filter:blur(12px); letter-spacing:.05em; color:#fff;
+    display:inline-flex; align-items:center; gap:6px;
+    box-shadow:0 6px 18px -4px rgba(0,0,0,.25);
+  }
+  .stage-type.st-video{ background:linear-gradient(135deg,#ef4444,#f97316); }
+  .stage-type.st-gif{ background:linear-gradient(135deg,#ec4899,#8b5cf6); }
+  .stage-type.st-image{ background:rgba(255,255,255,.9); color:#64748b; }
+  .stage-type .st-ico{ font-size:12px; }
+  /* 视频控制条 */
+  .video-bar{
+    position:absolute; bottom:18px; left:50%; transform:translateX(-50%);
+    z-index:6; display:flex; gap:10px; align-items:center;
+    background:rgba(0,0,0,.5); backdrop-filter:blur(10px);
+    padding:8px 14px; border-radius:999px; color:#fff;
+    font-size:11px; font-weight:700;
+  }
+  .video-bar button{
+    width:30px; height:30px; border-radius:50%; border:none; cursor:pointer;
+    background:rgba(255,255,255,.2); color:#fff; font-size:12px;
+    display:flex; align-items:center; justify-content:center;
+    transition:all .2s ease;
+  }
+  .video-bar button:hover{ background:rgba(255,255,255,.35); transform:scale(1.08); }
+  /* 其他作品缩略图中的视频标识 */
+  .other-cover .other-video-mark{
+    position:absolute; top:8px; left:8px;
+    width:22px; height:22px; border-radius:50%;
+    background:rgba(239,68,68,.9); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:10px; padding-left:2px;
+  }
+  .other-cover .other-gif-mark{
+    position:absolute; top:8px; left:8px;
+    font-size:9px; font-weight:800; padding:2px 7px; border-radius:6px;
+    color:#fff; background:linear-gradient(135deg,#ec4899,#8b5cf6);
+    letter-spacing:.04em;
+  }
+  .other-cover video{ width:100%; height:100%; object-fit:cover; }
+  .other-cover img.cover-img{ width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+  .other-card:hover .other-cover img.cover-img,
+  .other-card:hover .other-cover video{ transform:scale(1.06); }
+  /* 左右大切换按钮（悬浮在图片两侧） */
+  .stage-nav{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:52px; height:52px; border-radius:50%;
+    background:rgba(255,255,255,.85); backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.8);
+    color:var(--ink1); font-size:24px; font-weight:600; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:all .3s ease;
+    box-shadow:0 8px 24px -6px rgba(15,23,42,.2);
+    z-index:5;
+  }
+  .stage-nav:hover{
+    background:var(--g1); color:#fff; border-color:transparent;
+    box-shadow:0 12px 28px -6px rgba(124,58,237,.5);
+    transform:translateY(-50%) scale(1.08);
+  }
+  .stage-nav.next{ right:20px; }
+  .stage-nav.prev{ left:20px; }
+  .stage-nav.next:hover{ background:var(--g2); box-shadow:0 12px 28px -6px rgba(20,184,166,.5); }
+  .stage-nav:disabled{ opacity:.35; cursor:not-allowed; }
+  .stage-nav:disabled:hover{ background:rgba(255,255,255,.85); color:var(--ink1); transform:translateY(-50%); box-shadow:0 8px 24px -6px rgba(15,23,42,.2); }
+
+  /* 底部作品列表：其他作品 */
+  .other-title{
+    margin:40px 0 18px;
+    display:flex; align-items:center; gap:10px;
+    font-size:16px; font-weight:800; color:var(--ink2);
+  }
+  .other-title::before{
+    content:""; width:4px; height:18px; border-radius:2px;
+    background:var(--g2);
+  }
+  .other-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr));
+    gap:16px;
+  }
+  .other-card{
+    background:rgba(255,255,255,.8); border:1px solid rgba(255,255,255,.9);
+    border-radius:16px; overflow:hidden; cursor:pointer; text-decoration:none; color:inherit;
+    backdrop-filter:blur(12px);
+    transition:all .3s cubic-bezier(.2,.8,.2,1);
+    display:flex; flex-direction:column;
+  }
+  .other-card:hover{
+    transform:translateY(-4px);
+    border-color:rgba(124,58,237,.25);
+    box-shadow:0 10px 24px -10px rgba(15,23,42,.12), 0 20px 40px -20px rgba(124,58,237,.3);
+  }
+  .other-card.current{
+    border-color:var(--purple);
+    box-shadow:0 0 0 2px rgba(124,58,237,.25), 0 10px 24px -10px rgba(124,58,237,.2);
+  }
+  .other-cover{ position:relative; aspect-ratio:16/10; overflow:hidden; background:#f1f5f9; }
+  .other-cover img{ width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+  .other-card:hover .other-cover img{ transform:scale(1.06); }
+  .other-cover-tag{
+    position:absolute; top:8px; right:8px;
+    font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px;
+    background:rgba(255,255,255,.95);
+  }
+  .other-body{ padding:12px 14px 14px; }
+  .other-name{ font-size:13px; font-weight:700; line-height:1.4; color:var(--ink1);
+    display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+  .other-cat{ font-size:11px; color:var(--muted); margin-top:3px; }
+
+  /* 键盘提示 */
+  .kbd-hint{
+    text-align:center; margin-top:18px;
+    font-size:11px; color:var(--muted);
+    display:flex; gap:14px; justify-content:center; align-items:center; flex-wrap:wrap;
+  }
+  .kbd{
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .kbd kbd{
+    display:inline-block; padding:2px 7px; border-radius:6px;
+    font-family:inherit; font-size:10px; font-weight:700;
+    background:rgba(15,23,42,.06); border:1px solid rgba(15,23,42,.08);
+    border-bottom-width:2px; color:var(--ink2);
+    font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+  }
+
+  /* 404 状态 */
+  .notfound{
+    text-align:center; padding:120px 20px;
+  }
+  .notfound h2{ font-size:28px; font-weight:800; color:var(--ink1); margin-bottom:12px; }
+  .notfound p{ color:var(--muted); font-size:14px; margin-bottom:24px; }
+
+  /* 响应式 */
+  @media (max-width:768px){
+    .topbar-inner{ padding:12px 16px; }
+    .wrap{ padding:20px 16px 60px; }
+    .work-head{ padding:22px 20px; flex-direction:column; border-radius:20px; }
+    .wh-right{ width:100%; flex-direction:row; align-items:center; justify-content:space-between; }
+    .page-num{ font-size:32px; }
+    .page-bar{ flex:1; margin:0 12px; }
+    .wh-title{ font-size:20px; }
+    .img-stage{ padding:16px; min-height:300px; border-radius:20px; }
+    .img-frame{ border-radius:14px; }
+    .img-frame img{ max-height:60vh; }
+    .stage-nav{ width:40px; height:40px; font-size:18px; }
+    .stage-nav.prev{ left:10px; }
+    .stage-nav.next{ right:10px; }
+    .back-btn span:not(.back-arr){ display:none; }
+    .back-btn{ padding:9px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="back-btn" href=" index.html" id="backBtn">
+      <span class="back-arr">←</span>
+      <span>返回简历</span>
+    </a>
+    <div class="topbar-title">
+      <span class="topbar-dot"></span>
+      <span id="topCat">作品详情</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="topPrev" title="上一张（←）">‹</button>
+      <button class="icon-btn next" id="topNext" title="下一张（→）">›</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+
+  <div class="crumb">
+    <a href=" index.html">首页</a>
+    <span class="crumb-sep">/</span>
+    <a href=" index.html#works">作品展示</a>
+    <span class="crumb-sep">/</span>
+    <span class="now" id="crumbTitle">加载中…</span>
+  </div>
+
+  <div id="content"></div>
+
+</div>
+
+<script>
+  // 作品数据（与主页面保持一致）
+  var works = [
+    {
+      title:'云协作 SaaS 平台 Web 端设计',
+      desc:'面向中小企业的协同办公产品，包含工作台、项目管理、IM 通讯等 60+ 页面设计，搭建完整设计规范与组件库，覆盖 Web 与移动端响应式适配，助力产品 2 个月内完成 1.0 上线。',
+      cat:'UI 设计', catKey:'ui', type:'image',
+      icon:'B端产品',
+      img:'http://i-blog.csdnimg.cn/img_convert/114e4eb35cd587652ffe8b9aba963d77.png',
+      tags:['B端产品','设计系统','Vue 开发','组件库','响应式']
+    },
+    {
+      title:'「鲜茶堂」品牌视觉与包装设计',
+      desc:'新中式茶饮品牌全案视觉，包含 Logo、VI 规范、线下门店物料与产品包装设计，提炼"东方茶事"视觉语言，已落地 12 家连锁门店，门店视觉记忆度提升显著。',
+      cat:'品牌视觉', catKey:'brand', type:'image',
+      icon:'品牌VI',
+      img:'http://gips0.baidu.com/it/u=912413593,607299497&fm=3074&app=3074&f=JPEG',
+      tags:['品牌VI','包装','CDR/AI','门店物料','Logo']
+    },
+    {
+      title:'社区团购小程序设计与开发',
+      desc:'从 0 到 1 设计团购小程序全流程界面，涵盖首页、商品详情、拼团、订单、团长后台等核心流程，并使用 Vue + 小程序原生框架完成前端开发，首月 GMV 破 20 万。',
+      cat:'UI 设计', catKey:'ui', type:'image',
+      icon:'小程序',
+      img:'http://miaobi-lite.bj.bcebos.com/miaobi/5mao/b%275bCP56iL5bqPdWnorr7orqFfMTcyOTAzOTQwMC4wOTE3MDQ0%27/0.png',
+      tags:['小程序','Vue','交互设计','产品从0到1']
+    },
+    {
+      title:'智能音箱产品三维渲染动画',
+      desc:'使用 C4D 完成产品建模、KeyShot 输出高保真渲染图、AE 合成主图视频，为电商详情页产出 8 张三维场景图与 15 秒主图视频，详情页转化率提升 28%。',
+      cat:'三维/动效', catKey:'motion', type:'image',
+      icon:'三维渲染',
+      img:'http://i1.hdslb.com/bfs/archive/b6ca8a197a2faac15ab337b6eaeaa11325f467a8.jpg',
+      tags:['C4D','KeyShot','AE','产品渲染','电商详情']
+    },
+    {
+      title:'618 大促活动主视觉动效',
+      desc:'为某 3C 客户设计 618 大促系列 Banner 动效与海报主视觉，使用 AE+PS 制作循环 GIF 动效，活动期店铺 UV 同比提升 45%，点击率提升 32%。',
+      cat:'三维/动效', catKey:'motion', type:'gif',
+      icon:'动效GIF',
+      img:'https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif',
+      tags:['动效','GIF','AE','运营视觉','Banner']
+    },
+    {
+      title:'产品宣传片 Demo',
+      desc:'为智能硬件产品拍摄剪辑的 15 秒宣传短片，含三维合成、字幕动效与品牌配乐，用于抖音/视频号广告投放，视频完播率提升 18%。',
+      cat:'三维/动效', catKey:'motion', type:'video',
+      icon:'视频',
+      img:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+      poster:'http://i1.hdslb.com/bfs/archive/b6ca8a197a2faac15ab337b6eaeaa11325f467a8.jpg',
+      tags:['视频','剪辑','AE/PR','品牌宣传','短视频']
+    },
+    {
+      title:'数据可视化大屏系统',
+      desc:'面向政务客户的城市运行监控大屏，完成数据图形设计、动效方案与前端 ECharts 实现，支持自适应 2K/4K 多分辨率，数据刷新动效流畅，获客户优秀项目评价。',
+      cat:'UI 设计', catKey:'ui', type:'image',
+      icon:'数据大屏',
+      img:'http://miaobi-lite.cdn.bcebos.com/miaobi/5mao/b%275YWs54mI5aSn5bGPMjBwXzE3MzEzOTU5ODQuNjYwMjgwMg%3D%3D%27/0.png',
+      tags:['数据可视化','大屏','ECharts','政务项目']
+    }
+  ];
+
+  function pad(n){ return n<10?'0'+n:''+n; }
+  function pillClass(k){
+    if(k==='ui') return 'pill-ui';
+    if(k==='brand') return 'pill-brand';
+    return 'pill-motion';
+  }
+
+  function getIdFromUrl(){
+    var params = new URLSearchParams(window.location.search);
+    var id = parseInt(params.get('id'),10);
+    if(isNaN(id) || id<0 || id>=works.length) return 0;
+    return id;
+  }
+
+  function renderDetailMedia(w){
+    if(w.type === 'video'){
+      var poster = w.poster ? ' poster="'+w.poster+'"' : '';
+      return '<video id="detailVideo" src="'+w.img+'"'+poster+
+             ' controls controlslist="nodownload" preload="metadata" playsinline></video>';
+    }
+    return '<img src="'+w.img+'" alt="'+w.title+'" referrerpolicy="no-referrer">';
+  }
+  function renderTypeBadge(type){
+    if(type === 'video') return '<span class="stage-type st-video"><span class="st-ico">▶</span>MP4 视频</span>';
+    if(type === 'gif')   return '<span class="stage-type st-gif"><span class="st-ico">GIF</span>动图</span>';
+    return '<span class="stage-type st-image"><span class="st-ico">IMG</span>静态图片</span>';
+  }
+  function renderThumb(ow){
+    if(ow.type === 'video'){
+      var poster = ow.poster ? ' poster="'+ow.poster+'"' : '';
+      return '<video src="'+ow.img+'"'+poster+' muted preload="metadata" playsinline></video>';
+    }
+    return '<img class="cover-img" src="'+ow.img+'" alt="'+ow.title+'" loading="lazy" referrerpolicy="no-referrer">';
+  }
+
+  function render(id){
+    var w = works[id];
+    if(!w){
+      document.getElementById('content').innerHTML =
+        '<div class="notfound"><h2>作品不存在</h2><p>该作品可能已被移除，请返回作品列表查看其他作品。</p>' +
+        '<a class="back-btn" href=" index.html"><span class="back-arr">←</span><span>返回作品列表</span></a></div>';
+      return;
+    }
+
+    // 更新URL（不刷新）
+    var url = new URL(window.location);
+    url.searchParams.set('id', id);
+    window.history.replaceState({id:id}, '', url.toString());
+
+    // 更新顶部面包屑/标题
+    document.getElementById('crumbTitle').textContent = w.title;
+    document.getElementById('topCat').textContent = w.cat + ' · ' + w.title;
+    document.title = w.title + ' - 作品集';
+
+    var tagsHtml = '';
+    for(var i=0;i<w.tags.length;i++){
+      tagsHtml += '<span class="wh-tag">'+w.tags[i]+'</span>';
+    }
+
+    var prevId = (id-1+works.length)%works.length;
+    var nextId = (id+1)%works.length;
+
+    var mediaHtml = renderDetailMedia(w);
+    var typeBadge = renderTypeBadge(w.type);
+
+    var contentHtml =
+      '<div class="work-head">' +
+        '<div class="wh-left">' +
+          '<div class="wh-meta">' +
+            '<div class="wh-num">'+pad(id+1)+'</div>' +
+            '<h1 class="wh-title">'+w.title+'</h1>' +
+          '</div>' +
+          '<div class="wh-sub">' +
+            '<span class="wh-pill '+pillClass(w.catKey)+'">'+w.cat+'</span>' +
+            '<span class="mini">作品编号 #'+pad(id+1)+'</span>' +
+            (w.type==='video' ? '<span class="mini">· MP4 视频</span>' :
+             w.type==='gif'  ? '<span class="mini">· GIF 动图</span>' :
+                               '<span class="mini">· 静态图片</span>') +
+          '</div>' +
+          '<p class="wh-desc">'+w.desc+'</p>' +
+          '<div class="wh-tags">'+tagsHtml+'</div>' +
+        '</div>' +
+        '<div class="wh-right">' +
+          '<div class="page-num">'+(id+1)+'<small>/'+works.length+'</small></div>' +
+          '<div class="page-bar"><div class="page-bar-fill" style="width:'+((id+1)/works.length*100)+'%"></div></div>' +
+          '<div class="nav-mini">' +
+            '<button class="prev-b" id="miniPrev" title="上一张">‹ 上一张</button>' +
+            '<button class="next-b" id="miniNext" title="下一张">下一张 ›</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="img-stage">' +
+        typeBadge +
+        '<button class="stage-nav prev" id="stagePrev" title="上一张（←）">‹</button>' +
+        '<div class="img-frame" id="imgFrame">'+mediaHtml+'</div>' +
+        '<button class="stage-nav next" id="stageNext" title="下一张（→）">›</button>' +
+        (w.type==='video' ?
+          '<div class="video-bar">' +
+            '<button id="vidPlay" title="播放/暂停">▶</button>' +
+            '<span>点击播放 / 空格键暂停</span>' +
+          '</div>' : '') +
+      '</div>' +
+
+      '<div class="kbd-hint">' +
+        (w.type==='video' ? '<span class="kbd"><kbd>Space</kbd> 播放/暂停</span>' : '') +
+        '<span class="kbd"><kbd>←</kbd> 上一张</span>' +
+        '<span class="kbd"><kbd>→</kbd> 下一张</span>' +
+        '<span class="kbd"><kbd>Esc</kbd> 返回列表</span>' +
+      '</div>' +
+
+      '<h3 class="other-title">其他作品</h3>' +
+      '<div class="other-grid" id="otherGrid"></div>';
+
+    document.getElementById('content').innerHTML = contentHtml;
+
+    // 视频播放/暂停控制
+    if(w.type === 'video'){
+      var vid = document.getElementById('detailVideo');
+      var playBtn = document.getElementById('vidPlay');
+      if(vid && playBtn){
+        function syncBtn(){ playBtn.textContent = vid.paused ? '▶' : '❚❚'; }
+        playBtn.addEventListener('click', function(e){
+          e.stopPropagation();
+          if(vid.paused){ vid.play(); } else { vid.pause(); }
+        });
+        vid.addEventListener('play', syncBtn);
+        vid.addEventListener('pause', syncBtn);
+        vid.addEventListener('ended', syncBtn);
+        syncBtn();
+      }
+    }
+
+    // 其他作品列表（不包含当前）
+    var otherHtml = '';
+    for(var j=0;j<works.length;j++){
+      var ow = works[j];
+      var cur = j===id ? ' current' : '';
+      var thumbHtml = renderThumb(ow);
+      var markHtml = '';
+      if(ow.type==='video') markHtml = '<span class="other-video-mark">▶</span>';
+      else if(ow.type==='gif') markHtml = '<span class="other-gif-mark">GIF</span>';
+      otherHtml +=
+        '<a class="other-card'+cur+'" href="?id='+j+'">' +
+          '<div class="other-cover">' +
+            thumbHtml +
+            markHtml +
+            '<span class="other-cover-tag '+pillClass(ow.catKey)+'">'+ow.cat+'</span>' +
+          '</div>' +
+          '<div class="other-body">' +
+            '<div class="other-name">'+ow.title+'</div>' +
+            '<div class="other-cat">'+ow.tags.slice(0,2).join(' · ')+'</div>' +
+          '</div>' +
+        '</a>';
+    }
+    document.getElementById('otherGrid').innerHTML = otherHtml;
+
+    // 绑定按钮事件
+    document.getElementById('miniPrev').onclick = function(){ render(prevId); window.scrollTo({top:0,behavior:'smooth'}); };
+    document.getElementById('miniNext').onclick = function(){ render(nextId); window.scrollTo({top:0,behavior:'smooth'}); };
+    document.getElementById('stagePrev').onclick = function(){ render(prevId); window.scrollTo({top:0,behavior:'smooth'}); };
+    document.getElementById('stageNext').onclick = function(){ render(nextId); window.scrollTo({top:0,behavior:'smooth'}); };
+
+    // 绑定顶部按钮
+    var topPrev = document.getElementById('topPrev');
+    var topNext = document.getElementById('topNext');
+    topPrev.onclick = function(){ render(prevId); window.scrollTo({top:0,behavior:'smooth'}); };
+    topNext.onclick = function(){ render(nextId); window.scrollTo({top:0,behavior:'smooth'}); };
+    topPrev.disabled = (works.length<=1);
+    topNext.disabled = (works.length<=1);
+    document.getElementById('miniPrev').disabled = (works.length<=1);
+    document.getElementById('miniNext').disabled = (works.length<=1);
+    var sp = document.getElementById('stagePrev');
+    var sn = document.getElementById('stageNext');
+    if(sp) sp.disabled = (works.length<=1);
+    if(sn) sn.disabled = (works.length<=1);
+  }
+
+  // 初始渲染
+  var curId = getIdFromUrl();
+  render(curId);
+
+  // 键盘导航
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowLeft'){
+      e.preventDefault();
+      var id = getIdFromUrl();
+      var prev = (id-1+works.length)%works.length;
+      render(prev);
+      window.scrollTo({top:0,behavior:'smooth'});
+    } else if(e.key === 'ArrowRight'){
+      e.preventDefault();
+      var id = getIdFromUrl();
+      var next = (id+1)%works.length;
+      render(next);
+      window.scrollTo({top:0,behavior:'smooth'});
+    } else if(e.key === 'Escape'){
+      window.location.href = ' index.html#works';
+    } else if(e.key === ' ' || e.code === 'Space'){
+      var vid = document.getElementById('detailVideo');
+      if(vid){
+        e.preventDefault();
+        if(vid.paused) vid.play(); else vid.pause();
+      }
+    }
+  });
+
+  // 浏览器前进/后退
+  window.addEventListener('popstate', function(e){
+    var id = getIdFromUrl();
+    render(id);
+    window.scrollTo({top:0});
+  });
+</script>
+</body>
+</html>
