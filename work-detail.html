@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>作品详情 - 李慕白 作品集</title>
+<script src="./data.js"></script>
+<title>作品详情 - 吴伟浩 作品集</title>
 <style>
   :root{
     --ink1:#0f172a; --ink2:#334155; --muted:#64748b;
@@ -216,7 +217,8 @@
     from{opacity:0; transform:scale(.96);} to{opacity:1; transform:scale(1);}
   }
   .img-frame img{
-    display:block; max-width:100%; max-height:70vh;
+    display:block; max-width:100%; 
+	/*max-height:70vh;*/
     width:auto; height:auto; object-fit:contain; background:#fff;
   }
   .img-frame video{
@@ -311,6 +313,7 @@
     backdrop-filter:blur(12px);
     transition:all .3s cubic-bezier(.2,.8,.2,1);
     display:flex; flex-direction:column;
+	max-height: 30vh;
   }
   .other-card:hover{
     transform:translateY(-4px);
@@ -400,9 +403,9 @@
 <div class="wrap" id="app">
 
   <div class="crumb">
-    <a href=" index.html">首页</a>
+    <a href="index.html">首页</a>
     <span class="crumb-sep">/</span>
-    <a href=" index.html#works">作品展示</a>
+    <a href="index.html#works">作品展示</a>
     <span class="crumb-sep">/</span>
     <span class="now" id="crumbTitle">加载中…</span>
   </div>
@@ -413,65 +416,7 @@
 
 <script>
   // 作品数据（与主页面保持一致）
-  var works = [
-    {
-      title:'云协作 SaaS 平台 Web 端设计',
-      desc:'面向中小企业的协同办公产品，包含工作台、项目管理、IM 通讯等 60+ 页面设计，搭建完整设计规范与组件库，覆盖 Web 与移动端响应式适配，助力产品 2 个月内完成 1.0 上线。',
-      cat:'UI 设计', catKey:'ui', type:'image',
-      icon:'B端产品',
-      img:'http://i-blog.csdnimg.cn/img_convert/114e4eb35cd587652ffe8b9aba963d77.png',
-      tags:['B端产品','设计系统','Vue 开发','组件库','响应式']
-    },
-    {
-      title:'「鲜茶堂」品牌视觉与包装设计',
-      desc:'新中式茶饮品牌全案视觉，包含 Logo、VI 规范、线下门店物料与产品包装设计，提炼"东方茶事"视觉语言，已落地 12 家连锁门店，门店视觉记忆度提升显著。',
-      cat:'品牌视觉', catKey:'brand', type:'image',
-      icon:'品牌VI',
-      img:'http://gips0.baidu.com/it/u=912413593,607299497&fm=3074&app=3074&f=JPEG',
-      tags:['品牌VI','包装','CDR/AI','门店物料','Logo']
-    },
-    {
-      title:'社区团购小程序设计与开发',
-      desc:'从 0 到 1 设计团购小程序全流程界面，涵盖首页、商品详情、拼团、订单、团长后台等核心流程，并使用 Vue + 小程序原生框架完成前端开发，首月 GMV 破 20 万。',
-      cat:'UI 设计', catKey:'ui', type:'image',
-      icon:'小程序',
-      img:'http://miaobi-lite.bj.bcebos.com/miaobi/5mao/b%275bCP56iL5bqPdWnorr7orqFfMTcyOTAzOTQwMC4wOTE3MDQ0%27/0.png',
-      tags:['小程序','Vue','交互设计','产品从0到1']
-    },
-    {
-      title:'智能音箱产品三维渲染动画',
-      desc:'使用 C4D 完成产品建模、KeyShot 输出高保真渲染图、AE 合成主图视频，为电商详情页产出 8 张三维场景图与 15 秒主图视频，详情页转化率提升 28%。',
-      cat:'三维/动效', catKey:'motion', type:'image',
-      icon:'三维渲染',
-      img:'http://i1.hdslb.com/bfs/archive/b6ca8a197a2faac15ab337b6eaeaa11325f467a8.jpg',
-      tags:['C4D','KeyShot','AE','产品渲染','电商详情']
-    },
-    {
-      title:'618 大促活动主视觉动效',
-      desc:'为某 3C 客户设计 618 大促系列 Banner 动效与海报主视觉，使用 AE+PS 制作循环 GIF 动效，活动期店铺 UV 同比提升 45%，点击率提升 32%。',
-      cat:'三维/动效', catKey:'motion', type:'gif',
-      icon:'动效GIF',
-      img:'https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif',
-      tags:['动效','GIF','AE','运营视觉','Banner']
-    },
-    {
-      title:'产品宣传片 Demo',
-      desc:'为智能硬件产品拍摄剪辑的 15 秒宣传短片，含三维合成、字幕动效与品牌配乐，用于抖音/视频号广告投放，视频完播率提升 18%。',
-      cat:'三维/动效', catKey:'motion', type:'video',
-      icon:'视频',
-      img:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
-      poster:'http://i1.hdslb.com/bfs/archive/b6ca8a197a2faac15ab337b6eaeaa11325f467a8.jpg',
-      tags:['视频','剪辑','AE/PR','品牌宣传','短视频']
-    },
-    {
-      title:'数据可视化大屏系统',
-      desc:'面向政务客户的城市运行监控大屏，完成数据图形设计、动效方案与前端 ECharts 实现，支持自适应 2K/4K 多分辨率，数据刷新动效流畅，获客户优秀项目评价。',
-      cat:'UI 设计', catKey:'ui', type:'image',
-      icon:'数据大屏',
-      img:'http://miaobi-lite.cdn.bcebos.com/miaobi/5mao/b%275YWs54mI5aSn5bGPMjBwXzE3MzEzOTU5ODQuNjYwMjgwMg%3D%3D%27/0.png',
-      tags:['数据可视化','大屏','ECharts','政务项目']
-    }
-  ];
+  var works =window.SHARED_DATA;
 
   function pad(n){ return n<10?'0'+n:''+n; }
   function pillClass(k){
@@ -513,7 +458,7 @@
     if(!w){
       document.getElementById('content').innerHTML =
         '<div class="notfound"><h2>作品不存在</h2><p>该作品可能已被移除，请返回作品列表查看其他作品。</p>' +
-        '<a class="back-btn" href=" index.html"><span class="back-arr">←</span><span>返回作品列表</span></a></div>';
+        '<a class="back-btn" href="index.html"><span class="back-arr">←</span><span>返回作品列表</span></a></div>';
       return;
     }
 
@@ -670,7 +615,7 @@
       render(next);
       window.scrollTo({top:0,behavior:'smooth'});
     } else if(e.key === 'Escape'){
-      window.location.href = ' index.html#works';
+      window.location.href = 'index.html#works';
     } else if(e.key === ' ' || e.code === 'Space'){
       var vid = document.getElementById('detailVideo');
       if(vid){
